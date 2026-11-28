@@ -1,0 +1,7 @@
+{
+  "bundle": "t003_hefi_reference_amounts",
+  "source_file": "Auclair-et-al_Replacing-Protein-Foods_Master-Code.sas",
+  "source_blob_sha": "9959b945ba6c6f9a900d1ae6b67f32425fc98696",
+  "source_commit": "3f395d4e7232af512978ceac226eb29e0f6d23e6",
+  "notes": "Merges HEFI-2019 reference amounts and aggregates per respondent. Mock sbgrps and hefi tables stand in for the upstream data set and hefi_2019.xlsx; script text unchanged. Script text: lines 618-719 (step 4 HEFI-2019 reference amounts)."
+}

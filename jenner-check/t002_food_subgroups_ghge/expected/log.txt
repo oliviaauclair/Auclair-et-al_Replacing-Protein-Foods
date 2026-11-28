@@ -1,0 +1,135 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* Small stand-in for rclls_ghge_ovrd (the per-respondent food records the
+4             script classifies), with the variables the script reads. */
+5          data rclls_ghge_ovrd;
+6            input sampleid :$8. suppid seqid fid_cde fid_fgr :$3. fid_wtg ghge_loss_kg_food;
+7            datalines;
+24         ;
+25         run;
+NOTE: DATA WORK.RCLLS_GHGE_OVRD
+
+NOTE: Processing inline DATALINES (16 lines)
+
+NOTE: The data set WORK.RCLLS_GHGE_OVRD has 16 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+26
+27         data sbgrps;
+28         	set rclls_ghge_ovrd;
+29
+30         /*RED AND PROCESSED MEAT*/
+31         	/*Beef*/
+32         		if FID_FGR="22A" or FID_FGR="22B" or FID_FGR="22C" or FID_FGR="23A"
+33         		or FID_FGR="23B"
+34         			then food_subgrp=1;
+35         	/*Lamb*/
+36         		if FID_FGR="24A" or FID_FGR="24B"
+37         			then food_subgrp=2;
+38         	/*Pork*/
+39         		if FID_FGR="25A" or FID_FGR="25B" or FID_FGR="25C" or FID_FGR="25D"
+40         		or FID_FGR="25E"
+41         			then food_subgrp=3;
+42         	/*Luncheon and other meat (liver, offal, game meat)*/
+43         		if FID_FGR="28A" or FID_FGR="28B" or FID_FGR="29A" or FID_FGR="30A"
+44         		or FID_FGR="31A" or FID_FGR="32A"
+45         			then food_subgrp=4;
+46
+47         /*DAIRY*/
+48         	/*Milk*/
+49         		if FID_FGR="10A" or FID_FGR="10B" or FID_FGR="10C" or FID_FGR="10D"
+50         		or FID_FGR="10E" or FID_FGR="10F" or FID_FGR="10G" or FID_FGR="10H"
+51         		or FID_FGR="10I" or FID_FGR="10K"
+52         			then food_subgrp=5;
+53         	/*Cheese*/
+54         		if FID_FGR="14A" or FID_FGR="14B" or FID_FGR="14C" or FID_FGR="14D"
+55         			then food_subgrp=6;
+56         	/*Yoghurt*/
+57         		if FID_FGR="15A" or FID_FGR="15B"
+58         			then food_subgrp=7;
+59         	/*Cream*/
+60         		if FID_FGR="13A" or FID_FGR="13B" or FID_FGR="13C" or FID_FGR="13D"
+61         			then food_subgrp=8;
+62         	/*Butter*/
+63         		if FID_FGR="17A"
+64         			then food_subgrp=9;
+65         	/*Frozen dairy*/
+66         		if FID_FGR="09A" or FID_FGR="09B" or FID_FGR="09C"
+67         			then food_subgrp=10;
+68
+69         /*NUTS, SEEDS, AND LEGUMES (including soy beverage)*/
+70         	/*Nuts and nut butters*/
+71         		if FID_FGR="33A" or FID_FGR="33C"
+72         			then food_subgrp=11;
+73         	/*Seeds*/
+74         		if FID_FGR="33B"
+75         			then food_subgrp=12;
+76         	/*Legumes (including beans and peas)*/
+77         		if FID_FGR="36A" or FID_FGR="36K" or FID_FGR="37A"
+78         			then food_subgrp=13;
+79         	/*Tofu*/
+80         		if FID_FGR="37B"
+81         			then food_subgrp=14;
+82         	/*Soy beverage*/
+83         		if fid_cde=6329 or fid_cde=6330 or fid_cde=6720
+84         			then food_subgrp=15;
+85
+86         run;
+NOTE: DATA WORK.SBGRPS
+
+
+NOTE: There were 16 observations read from the data set WORK.RCLLS_GHGE_OVRD.
+NOTE: The data set WORK.SBGRPS has 16 observations and 8 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+87
+88         proc freq data=sbgrps;
+89         	table food_subgrp;
+90         run;
+NOTE: PROC FREQ
+NOTE: PROC FREQ statement used.
+91
+92         /*Check ghge coverage*/
+93         /*proc sort data=sbgrps; by fid_cde; run;
+94         data cvrg;
+95         	update sbgrps(obs=0)sbgrps;
+96         	by fid_cde;
+97         	if ghge_loss_kg_food=.;
+98         	keep fid_cde fdc_den ghge_loss_kg_food;
+99         run;
+100        /*2,621 observations*/
+101        /*proc means n nmiss data=cvrg;
+102        	var ghge_loss_kg_food;
+103        run;
+104        /*100-(115/2,621) = 95.61% coverage*/
+105
+106        /***********************************************************************/
+107        /* Step 3.2: Variable for GHGE accounting for amount of food consumed  */
+108        /***********************************************************************/
+109
+110        data sbgrps;
+111        	set sbgrps;
+112
+113        	/*This variable will be aggregated for replacement foods per respondent*/
+114        	/*Food grams/1000 -> kg * GHGE = X CO2-eq*/
+115        	if fid_wtg ne . and ghge_loss_kg_food ne . then kg_x_co2eq_per_kg=(fid_wtg/1000)*ghge_loss_kg_food;
+116
+117        run;
+NOTE: DATA WORK.SBGRPS
+
+
+NOTE: There were 16 observations read from the data set WORK.SBGRPS.
+NOTE: The data set WORK.SBGRPS has 16 observations and 9 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+118
+119        proc means n nmiss min max data=sbgrps;
+120        	var kg_x_co2eq_per_kg;
+121        run;
+NOTE: PROC MEANS
+NOTE: PROC MEANS statement used.
+122

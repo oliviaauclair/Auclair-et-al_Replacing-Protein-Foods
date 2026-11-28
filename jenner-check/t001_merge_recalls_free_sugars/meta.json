@@ -1,0 +1,7 @@
+{
+  "bundle": "t001_merge_recalls_free_sugars",
+  "source_file": "Auclair-et-al_Replacing-Protein-Foods_Master-Code.sas",
+  "source_blob_sha": "9959b945ba6c6f9a900d1ae6b67f32425fc98696",
+  "source_commit": "3f395d4e7232af512978ceac226eb29e0f6d23e6",
+  "notes": "Merges 24-h recalls with food descriptions and free sugars, applies the exclusion criteria. Mock FID/FDC/HS/free-sugars tables stand in for the restricted CCHS files; libname paths and the xlsx import were replaced. Script text: lines 26-170 (steps 1.1-1.4; the xlsx import and S:\\ libname paths replaced)."
+}

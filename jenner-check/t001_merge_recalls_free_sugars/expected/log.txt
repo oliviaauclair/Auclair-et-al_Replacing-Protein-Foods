@@ -1,0 +1,334 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* Small stand-ins for the restricted CCHS 2015 files and the free sugars
+4             workbook, with the same variable names the script reads. */
+5          libname fid ".";
+NOTE: Library FID assigned path=..
+6          libname fdc ".";
+NOTE: Library FDC assigned path=..
+7          libname hs  ".";
+NOTE: Library HS assigned path=..
+8
+9          data fid.cchs_2015_fid_nofmt_f1_v2;
+10           input sampleid :$25. suppid seqid fid_fid fid_cde fid_fgr :$3. fid_wtg fid_ekc fid_fas fid_pro fid_dmg fid_cal fid_iro fid_sod fid_pot fid_car fid_fap fid_fam;
+11           datalines;
+23         ;
+24         run;
+NOTE: DATA FID.CCHS_2015_FID_NOFMT_F1_V2
+
+NOTE: Processing inline DATALINES (11 lines)
+
+NOTE: The data set FID.CCHS_2015_FID_NOFMT_F1_V2 has 11 observations and 18 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+25
+26         data fdc.cchs_2015_nu_fdc_f1_nofmt_v3;
+27           input fid_cde fdc_den :$30.;
+28           datalines;
+33         ;
+34         run;
+NOTE: DATA FDC.CCHS_2015_NU_FDC_F1_NOFMT_V3
+
+NOTE: Processing inline DATALINES (4 lines)
+
+NOTE: The data set FDC.CCHS_2015_NU_FDC_F1_NOFMT_V3 has 4 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+35
+36         data hs.cchs_2015_nu_hs_nofmt_f1_v2;
+37           input sampleid :$25. dhh_age whc_03 whc_05 fsddfas fsddfam fsddfap fsddsod fsddekc;
+38           datalines;
+45         ;
+46         run;
+NOTE: DATA HS.CCHS_2015_NU_HS_NOFMT_F1_V2
+
+NOTE: Processing inline DATALINES (6 lines)
+
+NOTE: The data set HS.CCHS_2015_NU_HS_NOFMT_F1_V2 has 6 observations and 9 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+47
+48         /* free_sugars.xlsx stand-in: code is read as text and converted by the script */
+49         data freesug;
+50           input code :$8. description :$30. free_sug;
+51           datalines;
+57         ;
+58         run;
+NOTE: DATA WORK.FREESUG
+
+NOTE: Processing inline DATALINES (5 lines)
+
+NOTE: The data set WORK.FREESUG has 5 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+59
+60         /***********************************************************************/
+61
+62         /***********************************************************************/
+63         /* Step 1.1: Merge 24-h recall files with food descriptions 		   */
+64         /***********************************************************************/
+65
+66         /*FID file (24-h recalls, multiple records per respondent)*/
+67         libname fid ".";
+NOTE: Library FID assigned path=..
+68         data fid; set fid.cchs_2015_fid_nofmt_f1_v2;
+69         run;
+NOTE: DATA WORK.FID
+
+
+NOTE: There were 11 observations read from the data set FID.CCHS_2015_FID_NOFMT_F1_V2.
+NOTE: The data set WORK.FID has 11 observations and 18 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+70
+71         	/*Summary FID file (only keep variables of interest for clarity)*/
+72         	data fid_smry;
+73         		set fid;
+74         		keep sampleid suppid seqid fid_fid fid_cde fid_fgr fid_wtg fid_ekc fid_fas fid_pro fid_dmg fid_cal fid_iro fid_sod fid_pot fid_car fid_fap fid_fam;
+75         	run;
+NOTE: DATA WORK.FID_SMRY
+
+
+NOTE: There were 11 observations read from the data set WORK.FID.
+NOTE: The data set WORK.FID_SMRY has 11 observations and 18 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+76
+77         /*FDC file (food descriptions, 1 record per food)*/
+78         libname fdc ".";
+NOTE: Library FDC assigned path=..
+79         data fdc; set fdc.cchs_2015_nu_fdc_f1_nofmt_v3;
+80         run;
+NOTE: DATA WORK.FDC
+
+
+NOTE: There were 4 observations read from the data set FDC.CCHS_2015_NU_FDC_F1_NOFMT_V3.
+NOTE: The data set WORK.FDC has 4 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+81
+82         	/*Summary FDC file (only keep variables of interest for clarity)*/
+83         	data desc_smry;
+84         		set fdc;
+85         		keep fid_cde fdc_den /*fdc_ekc fdc_pro fdc_sug fdc_fas fdc_dmg fdc_cal fdc_iro fdc_sod fdc_pot*/;
+86         	run;
+NOTE: DATA WORK.DESC_SMRY
+
+
+NOTE: There were 4 observations read from the data set WORK.FDC.
+NOTE: The data set WORK.DESC_SMRY has 4 observations and 2 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+87
+88         /*Merge FID and FDC files*/
+89         proc sort data=fid_smry; by fid_cde; run;
+NOTE: PROC SORT data=WORK.FID_SMRY
+
+NOTE: There were 11 observations read from the data set WORK.FID_SMRY.
+NOTE: The data set WORK.FID_SMRY has 11 observations and 18 variables.
+NOTE: PROC SORT statement used.
+90         proc sort data=desc_smry; by fid_cde; run;
+NOTE: PROC SORT data=WORK.DESC_SMRY
+
+NOTE: There were 4 observations read from the data set WORK.DESC_SMRY.
+NOTE: The data set WORK.DESC_SMRY has 4 observations and 2 variables.
+NOTE: PROC SORT statement used.
+91
+92         data rclls;
+93         	merge fid_smry desc_smry;
+94         	by fid_cde;
+95         	if suppid=. then delete;
+96         run;
+NOTE: DATA WORK.RCLLS
+
+
+NOTE: There were 11 observations read from the data set WORK.FID_SMRY.
+NOTE: There were 4 observations read from the data set WORK.DESC_SMRY.
+NOTE: The data set WORK.RCLLS has 11 observations and 19 variables.
+NOTE: DATA elapsed:
+  wall  0.02 seconds
+  cpu   0.02 seconds
+97
+98         /***********************************************************************/
+99         /* Step 1.2: Link CCHS foods to free sugars database				   */
+100        /***********************************************************************/
+101
+102        /*Free sugars database (Rana et al., 2021)*/
+103        /*7,041 observations*/
+104
+105        data freesug_v2;
+106        	set freesug;
+107        	fid_cde=input(code, best12.);
+108        run;
+NOTE: DATA WORK.FREESUG_V2
+
+
+NOTE: There were 5 observations read from the data set WORK.FREESUG.
+NOTE: The data set WORK.FREESUG_V2 has 5 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+109        /*7,041 observations*/
+110
+111        proc sort data=freesug_v2; by fid_cde; run;
+NOTE: PROC SORT data=WORK.FREESUG_V2
+
+NOTE: There were 5 observations read from the data set WORK.FREESUG_V2.
+NOTE: The data set WORK.FREESUG_V2 has 5 observations and 4 variables.
+NOTE: PROC SORT statement used.
+112        proc sort data=rclls; by fid_cde; run;
+NOTE: PROC SORT data=WORK.RCLLS
+
+NOTE: There were 11 observations read from the data set WORK.RCLLS.
+NOTE: The data set WORK.RCLLS has 11 observations and 19 variables.
+NOTE: PROC SORT statement used.
+113
+114        data rclls_v2;
+115        	merge rclls freesug_v2;
+116        	by fid_cde;
+117        	if suppid=. then delete;
+118        	/*Set missing values for fid_wtg to .*/
+119        	if fid_wtg > 99999 then fid_wtg=.;
+120        	/*Express free sugars per g (instead of per 100 g) and multiply by food weight*/
+121        	if free_sug ne . and free_sug ne 0 and fid_wtg ne . then free_sug_g=fid_wtg*(free_sug/100);
+122        	if free_sug=0 then free_sug_g=0;
+123        	if free_sug=. then free_sug_g=.;
+124        	drop code description /*free_sug*/;
+125        run;
+NOTE: DATA WORK.RCLLS_V2
+
+
+NOTE: There were 11 observations read from the data set WORK.RCLLS.
+NOTE: There were 5 observations read from the data set WORK.FREESUG_V2.
+NOTE: The data set WORK.RCLLS_V2 has 11 observations and 21 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+126
+127        proc means n nmiss mean min max data=rclls_v2;
+128        	var free_sug free_sug_g;
+129        run;
+NOTE: PROC MEANS
+NOTE: PROC MEANS statement used.
+130
+131        /***********************************************************************/
+132        /* Step 1.3: Apply exlcusion criteria to HS file					   */
+133        /***********************************************************************/
+134
+135        /*HS file (1 record per respondent)*/
+136        libname hs ".";
+NOTE: Library HS assigned path=..
+137        data hs; set hs.cchs_2015_nu_hs_nofmt_f1_v2;
+138        run;
+NOTE: DATA WORK.HS
+
+
+NOTE: There were 6 observations read from the data set HS.CCHS_2015_NU_HS_NOFMT_F1_V2.
+NOTE: The data set WORK.HS has 6 observations and 9 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+139        /*20,487 observations*/
+140
+141        data hs_exclu;
+142        	set hs;
+143        	/*Excusion criteria*/
+144        	if dhh_age <19 then delete;								/*Respondents <19 y*/
+145        	if whc_03=1 then delete;								/*Pregnant women*/
+146        	if whc_05=1 then delete;								/*Breastfeeding women*/
+147        	/*Respondents that did not complete a 24-h recall*/
+148        	if sampleid='1207019131002865079_'
+149        	or sampleid='3518029531110247512_'
+150        	or sampleid='3520483061118731181_'
+151        	or sampleid='35D0741841124421623_' then delete;
+152        	id=1;													/*Variable to identify sample respondents post exclusion critiera*/
+153        	keep sampleid id fsddfas fsddfam fsddfap fsddsod fsddekc;
+154        run;
+NOTE: DATA WORK.HS_EXCLU
+
+
+NOTE: There were 6 observations read from the data set WORK.HS.
+NOTE: The data set WORK.HS_EXCLU has 3 observations and 7 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+155        /*n = 13,612 observations (Master Files)*/
+156
+157        /*20,487 - 13,919 (<19 y) = 6,568 (32.06%)
+158        13,919 - 13,803 (pregnant) = 116 (0.57%)
+159        13,803 - 13,616 (breastfeeding) = 187 (0.09%)
+160        13,616 - 13,612 (no 24-h recall) = 4 (0.02%)
+161
+162        /***********************************************************************/
+163        /* Step 1.4: Merge HS file with 24-h recalls file 					   */
+164        /***********************************************************************/
+165
+166        proc sort data=hs_exclu; by sampleid; run;
+NOTE: PROC SORT data=WORK.HS_EXCLU
+
+NOTE: There were 3 observations read from the data set WORK.HS_EXCLU.
+NOTE: The data set WORK.HS_EXCLU has 3 observations and 7 variables.
+NOTE: PROC SORT statement used.
+167        proc sort data=rclls_v2; by sampleid; run;
+NOTE: PROC SORT data=WORK.RCLLS_V2
+
+NOTE: There were 11 observations read from the data set WORK.RCLLS_V2.
+NOTE: The data set WORK.RCLLS_V2 has 11 observations and 21 variables.
+NOTE: PROC SORT statement used.
+168
+169        /*This file contains the 24-h recalls of CCHS sample (exclusion criteria applied)*/
+170        data hs_rclls;
+171        	merge hs_exclu rclls_v2;
+172        	by sampleid;
+173        	if id=1;
+174        	/*Set missing values for energy and nutrients to .*/
+175        	if fid_ekc > 99999 then fid_ekc=.;						/*Energy*/
+176        	/*if fid_sug > 99999 then fid_sug=.;					/*Sugar*/
+177        	if fid_fas > 99999 then fid_fas=.;						/*Saturated fat*/
+178        	if fid_pro > 99999 then fid_pro=.;						/*Protein*/
+179        	if fid_dmg > 99999 then fid_dmg=.;						/*Vitamin D*/
+180        	if fid_cal > 99999 then fid_cal=.;						/*Calcium*/
+181        	if fid_iro > 99999 then fid_iro=.;						/*Iron*/
+182        	if fid_sod > 99999 then fid_sod=.;						/*Sodium*/
+183        	if fid_pot > 99999 then fid_pot=.;						/*Potassium*/
+184        	if fid_car > 99999 then fid_car=.;						/*Carbs*/
+185        	if fid_fam > 99999 then fid_fam=.;						/*MUFAs*/
+186        	if fid_fap > 99999 then fid_fap=.;						/*PUFAs*/
+187        	drop id;
+188        run;
+NOTE: DATA WORK.HS_RCLLS
+
+
+NOTE: There were 3 observations read from the data set WORK.HS_EXCLU.
+NOTE: There were 11 observations read from the data set WORK.RCLLS_V2.
+NOTE: The data set WORK.HS_RCLLS has 7 observations and 26 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+189        /*653,861 observations (PUMF)*/
+190        /*648,495 observations (Master Files)*/
+191
+192        proc sort data=hs_rclls; by sampleid suppid seqid; run;
+NOTE: PROC SORT data=WORK.HS_RCLLS
+
+NOTE: There were 7 observations read from the data set WORK.HS_RCLLS.
+NOTE: The data set WORK.HS_RCLLS has 7 observations and 26 variables.
+NOTE: PROC SORT statement used.
+193
+194        /*Check for missing values*/
+195        proc means n nmiss min max data=hs_rclls;
+196        	var fid_wtg fid_ekc fid_pro fid_fas fid_dmg fid_cal fid_iro fid_sod fid_pot fid_car;
+197        run;
+NOTE: PROC MEANS
+NOTE: PROC MEANS statement used.
+198
+199        /***********************************************************************/
