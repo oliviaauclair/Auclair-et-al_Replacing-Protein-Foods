@@ -1,0 +1,18 @@
+{
+  "_captured_at": "2026-11-28T11:24:41.913334Z",
+  "_captured_run_id": "r_297c7bdc07c04849991abd464373bf8d",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.HEFI_WHOLEGRFOODS has 2 observations and 9 variables.",
+    "NOTE: The data set WORK.HEFI_NONWHOLEGRFOODS has 1 observations and 9 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

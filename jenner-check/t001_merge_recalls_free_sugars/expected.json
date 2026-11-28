@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-11-28T11:24:39.908698Z",
+  "_captured_run_id": "r_32c34e3f9cf141dba40eb1d21621ebdc",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: The data set WORK.RCLLS_V2 has 11 observations and 21 variables.",
+    "NOTE: The data set WORK.HS_EXCLU has 3 observations and 7 variables.",
+    "NOTE: The data set WORK.HS_RCLLS has 7 observations and 26 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
